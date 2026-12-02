@@ -2,5 +2,3 @@ Atomic Number
 Name
 Atomic Symbol
 Category
-Name Origin
-Origin Keyphrase

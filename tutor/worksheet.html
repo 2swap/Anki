@@ -83,10 +83,29 @@
   .card .label { color: var(--ink); }
   .card .done { color: var(--full); }
   .card .failed { color: var(--none); }
+  .audio:empty { display: none; }
+  .audio { margin-top: 10px; }
+  .audio audio { width: 100%; display: block; }
+  .audio .transcript { margin-top: 6px; font-size: .9rem; color: var(--muted); }
+  .audio .transcript p { display: inline; margin: 0; }
+  .game-result { margin-top: 10px; font-size: .9rem; color: var(--muted); }
+  .game-result.solved { color: var(--full); font-weight: 600; }
   .game:empty { display: none; }
   .game { margin-top: 12px; }
-  .game iframe { width: 100%; height: 360px; border: 1px solid var(--line); border-radius: 6px;
-                 display: block; background: transparent; color-scheme: normal; }
+  /* The game sits directly in the question card: no frame border, and a transparent canvas.
+     The frame's color-scheme must match its document's ("light dark"), or the browser paints
+     the frame opaque in dark mode. */
+  .game iframe { width: 100%; height: 360px; border: 0; display: block;
+                 background: transparent; color-scheme: light dark; }
+  /* A foreign phrase the tutor marked with [[Lang|text]]: click to hear it. */
+  .say { cursor: pointer; text-decoration: underline dotted var(--accent); text-underline-offset: 3px;
+         border-radius: 3px; }
+  .say:hover, .say:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); outline: none; }
+  .say.loading { animation: saypulse 1s ease-in-out infinite; }
+  .say.playing { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+  .say.failed { text-decoration-color: var(--none); }
+  @keyframes saypulse { 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { .say.loading { animation: none; opacity: .7; } }
   .feedback p { display: inline; margin: 0; }
   .feedback.full { border-left: 3px solid var(--full); padding-left: 10px; }
   .feedback.partial { border-left: 3px solid var(--partial); padding-left: 10px; }
@@ -147,8 +166,15 @@
 const rendered = new Map();   // question id -> { el, sig }
 const THREADS = [1, 2, 3];
 
+// [[Spanish|¿Qué hora es?]] marks a phrase the student can click to hear (see say()).
+// Keep in sync with SAY in audio.py, which only voices phrases the worksheet marks.
+const SAY = /\[\[([A-Z][A-Za-z ]*)\|([^\[\]|]+?)\]\]/g;
+const attr = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
 function md(el, text, inline = false) {
-  el.innerHTML = (inline ? marked.parseInline : marked.parse)(text || "");
+  const source = String(text || "").replace(SAY, (_, lang, phrase) =>
+    `<span class="say" role="button" tabindex="0" title="Play audio" data-lang="${attr(lang)}" data-text="${attr(phrase)}">${phrase}</span>`);
+  el.innerHTML = (inline ? marked.parseInline : marked.parse)(source);
   renderMathInElement(el, { delimiters: [
     { left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
     throwOnError: false });
@@ -169,6 +195,9 @@ function subjectHue(topic) {
 
 // An application question: several items under one prompt, answered and submitted together.
 const isBlock = q => Array.isArray(q.items);
+// A minigame question: the game is the question, and solving it is the answer.
+const isGame = q => q.kind === "game";
+const GAME_SKIPPED = "[skipped]";
 const answerInputs = el => [...el.querySelectorAll("input.answer")];
 
 function buildQuestion(q) {
@@ -176,6 +205,7 @@ function buildQuestion(q) {
   el.className = "q new";
   el.innerHTML = `<div class="topic"></div>
                   <div class="prompt"></div>
+                  <div class="audio"></div>
                   <div class="game"></div>
                   <form class="answer-form"><button>Submit</button></form>
                   <div class="status"></div>
@@ -192,6 +222,13 @@ function buildQuestion(q) {
     input.addEventListener("input", () => syncButton(el));
     return input;
   };
+  if (isGame(q)) {
+    // A game question has no answer box: the game ends it when solved. Skip gives up.
+    btn.textContent = "Skip";
+    btn.classList.add("idk");
+    form.addEventListener("submit", e => { e.preventDefault(); submit(q, el); });
+    return el;
+  }
   if (isBlock(q)) {
     form.classList.add("items");
     q.items.forEach((item, i) => {
@@ -237,7 +274,7 @@ function syncButton(el) {
 
 async function submit(q, el) {
   const values = answerInputs(el).map(i => i.value.trim() || IDK);
-  const answer = isBlock(q) ? values : values[0];
+  const answer = isGame(q) ? GAME_SKIPPED : isBlock(q) ? values : values[0];
   const btn = el.querySelector("form.answer-form > button");
   btn.disabled = true;
   const res = await fetch("/submit", { method: "POST", body: JSON.stringify({ id: q.id, answer }) });
@@ -272,15 +309,26 @@ function showCorrection(input, given, credit, correct) {
 
 function updateStatus(q, el, answer, asks = [], entry = {}) {
   if (!answer) return;
+  if (isGame(q)) {
+    el.querySelector("form.answer-form").hidden = true;
+    el.querySelector(".game-result")?.remove();
+    const result = document.createElement("div");
+    const a = String(answer.answer);
+    result.className = "game-result" + (a.startsWith("[solved]") ? " solved" : "");
+    result.textContent = a.startsWith("[solved]") ? "Solved!" : a === GAME_SKIPPED ? "Skipped." : "The minigame couldn't load.";
+    el.querySelector(".game").after(result);
+  }
   const inputs = answerInputs(el);
   const given = Array.isArray(answer.answer) ? answer.answer : [answer.answer];
   inputs.forEach((input, i) => {
     if (!input.value) input.value = given[i] ?? "";   // restore after a page reload
     input.disabled = true;
   });
-  syncButton(el);
+  if (!isGame(q)) syncButton(el);
   el.querySelector("form.answer-form > button").hidden = true;
-  if (isBlock(q)) {
+  if (isGame(q)) {
+    // no answer boxes to mark; the feedback says what the game showed
+  } else if (isBlock(q)) {
     const marks = el.querySelectorAll("form.items .mark");
     q.items.forEach((item, i) => {
       const credit = MARKS[item.credit] ? item.credit : "";
@@ -402,6 +450,30 @@ function updateCard(q, el, card) {
   else note(card.summary).className = card.state === "done" ? "done" : "failed";
 }
 
+// Spoken audio for a question (e.g. a listening question): the player while the student
+// answers, and the transcript once graded. If the audio couldn't be made, the transcript
+// shows at once so the question can still be answered.
+function updateAudio(q, el, state) {
+  const box = el.querySelector(".audio");
+  box.replaceChildren();
+  if (!q.audio) return;
+  if (state === "ready") {
+    const player = document.createElement("audio");
+    player.controls = true;
+    player.preload = "auto";
+    player.src = `/audio/${encodeURIComponent(q.id)}.mp3`;
+    box.append(player);
+  } else if (state !== "failed") {
+    box.innerHTML = `<div class="pending">Generating audio…</div>`;
+  }
+  if (state === "failed" || q.credit) {
+    const t = document.createElement("div");
+    t.className = "transcript";
+    md(t, `${state === "failed" ? "Audio unavailable. Text" : "Transcript"}: ${q.audio.text || ""}`, true);
+    box.append(t);
+  }
+}
+
 // A minigame the tutor wrote for this question, in a sandboxed frame: its code runs with an
 // opaque origin and no network, and talks to this page only through postMessage.
 const MAX_GAME_HEIGHT = 900;
@@ -418,12 +490,46 @@ function updateGame(q, el, version) {
     frame.dataset.id = q.id;
     frame.dataset.version = version;
     box.replaceChildren(frame);
-  } else if (q.game && !q.credit) {
+  } else if (isGame(q) && !q.credit) {
     box.innerHTML = `<div class="pending">Building a minigame…</div>`;
   } else {
     box.innerHTML = "";
   }
 }
+
+// Clicking a marked phrase plays it. The server makes the clip on its first request, so the
+// first click may take a second or two; the phrase pulses meanwhile.
+let saying = null;   // { el, player }
+function say(el) {
+  if (saying) {
+    saying.player.pause();
+    saying.el.classList.remove("loading", "playing");
+    const same = saying.el === el;
+    saying = null;
+    if (same) return;   // a second click stops it
+  }
+  const url = `/say?lang=${encodeURIComponent(el.dataset.lang)}&text=${encodeURIComponent(el.dataset.text)}`;
+  const player = new Audio(url);
+  const mine = { el, player };
+  saying = mine;
+  el.classList.remove("failed");
+  el.classList.add("loading");
+  const done = () => { el.classList.remove("loading", "playing"); if (saying === mine) saying = null; };
+  player.addEventListener("playing", () => { el.classList.remove("loading"); el.classList.add("playing"); });
+  player.addEventListener("ended", done);
+  player.addEventListener("error", () => { done(); el.classList.add("failed"); el.title = "Audio unavailable"; });
+  player.play().catch(() => {});
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest(".say");
+  if (!el) return;
+  e.preventDefault();   // inside an item label, don't also focus its answer box
+  say(el);
+});
+document.addEventListener("keydown", e => {
+  const el = e.target.closest?.(".say");
+  if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); say(el); }
+});
 
 addEventListener("message", e => {
   const frame = [...document.querySelectorAll(".game iframe")].find(f => f.contentWindow === e.source);
@@ -441,7 +547,7 @@ addEventListener("message", e => {
 
 let firstRender = true;
 
-function render({ worksheet, answers, asks = [], cards = {}, games = {} }) {
+function render({ worksheet, answers, asks = [], cards = {}, games = {}, audio = {} }) {
   // Stay pinned to the bottom (the current questions) unless the student scrolled up.
   const root = document.documentElement;
   const atBottom = firstRender || innerHeight + scrollY >= root.scrollHeight - 150;
@@ -477,7 +583,22 @@ function render({ worksheet, answers, asks = [], cards = {}, games = {} }) {
       entry.cardSig = cardSig;
       updateCard(q, entry.el, cards[q.id]);
     }
-    const gameSig = JSON.stringify([games[q.id], !!q.game, !!q.credit]);
+    const audioSig = JSON.stringify([q.audio, audio[q.id], !!q.credit]);
+    if (audioSig !== entry.audioSig) {
+      // Keep a playing clip when only the grade changes; the transcript is added below it.
+      const playing = entry.el.querySelector(".audio audio");
+      if (playing && audio[q.id] === "ready") {
+        entry.el.querySelector(".audio .transcript")?.remove();
+        if (q.credit && q.audio) {
+          const t = document.createElement("div");
+          t.className = "transcript";
+          md(t, `Transcript: ${q.audio.text || ""}`, true);
+          entry.el.querySelector(".audio").append(t);
+        }
+      } else updateAudio(q, entry.el, audio[q.id]);
+      entry.audioSig = audioSig;
+    }
+    const gameSig = JSON.stringify([games[q.id], isGame(q), !!q.credit]);
     if (gameSig !== entry.gameSig) {
       // Keep a running game when only the grade changes; reload only for a new version.
       const running = entry.el.querySelector(".game iframe");

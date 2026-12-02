@@ -22,8 +22,19 @@ note(title='L group', base=(LG, 1), to_move=X, player=O,
      prompt='Black tries to live. Kill as White.',
      notes='"The L group is dead." Every black attempt fails: White answers each 1-2 point or descent with the vital point or a hane, '
            'leaving Black a bulky five or a single eye.',
-     lines=[Line(S(LG, k), end='Dead.') for k in (4, 5, 2, 3, 6, 7, 8)] +
-           [Line(S(LG, 4, at={5: 'W6', 6: 'B5'}), end='Dead.')])
+     lines=[Line(S(LG, 4), end='Dead.'), Line(S(LG, 5), end='Dead.')])
+for _k, _w, _n in ((2, 'the 1-3 point on the left', 'The inside attachment at the 2-2 point leaves a bulky five minus a stone.'),
+                   (3, 'the 1-2 point on top', 'White takes the vital point of the bulky five.'),
+                   (6, 'the 2-2 point', 'The vital point, then the hane, kills again.'),
+                   (7, 'the descent on top', 'The hane reduces the eyespace to a bulky five.'),
+                   (8, 'the descent on the left', 'The hane turns it into a bulky five at best, then White takes the vital point.')):
+    note(title=f'L group: Black plays {_w}', base=(LG, 1), pre=S(LG, _k, upto=1), to_move=O, player=O,
+         status='Dead.', prompt=f'Black played {_w}. Kill as White.', notes=_n,
+         lines=[Line(S(LG, _k, first=2), end='Dead.')])
+note(title='L group: Black plays the 2-2 point after the hane', base=(LG, 1), pre=S(LG, 4, at={5: 'W6'}, upto=5), to_move=O, player=O,
+     status='Dead: one eye.', prompt='Black played the 2-2 point instead of the 1-3 point. Kill as White.',
+     notes='White plays the 1-3 point, and Black again has only one eye.',
+     lines=[Line(list(S(LG, 4, at={6: 'B5'}, first=6)), end='Dead.')])  # list: `at` moves before `first` defeat the diagram check
 
 # ============================ L+1 groups ============================
 L1 = 'L+1 group'
@@ -69,6 +80,10 @@ note(title='L+1 group (long-side leg) with hanes on both sides', base=(L1, 27), 
      prompt='White to play: get a ko.',
      notes='With both hane stones, the best White can do is the 2-2 attachment, which leads to a ko.',
      lines=[Line(S(L1, 28), end='Ko.')])
+note(title="L+1 group with hanes on both sides: Black's best resistance", base=(L1, 27), pre=S(L1, 28, upto=1), to_move=X, player=X,
+     status='Ko: the best Black can do.', prompt='White attached at the 2-2 point. Black to play: get a ko.',
+     notes="The attachment leads to ko; this is Black's best answer.",
+     lines=[Line(S(L1, 28, first=2), end='Ko.')])
 note(title='L+1 group with a weak leg, Black to play', base=(L1, 29), to_move=X, player=X,
      status='Unsettled: Black lives at the 2-2 point.',
      prompt='Black to play and live.',
@@ -88,7 +103,11 @@ note(title='J group, White to play', base=(JG, 1), to_move=O, player=O,
      notes='Hane, placement on the vital point, descent, throw-in: a complete display of the killing techniques. '
            'The hane and placement can be played in either order. Known in China as the big pig\'s snout. '
            'Without the White stone below on the left edge, Black could escape and get a ko.',
-     lines=[Line(S(JG, 2), end='Dead.'), Line(S(JG, 5), end='Dead.')])
+     lines=[Line(S(JG, 2), end='Dead.')])
+note(title='J group: Black tries to escape along the edge', base=(JG, 1), pre=S(JG, 5, upto=4), to_move=O, player=O,
+     status='Dead.', prompt='After the hane and the placement, Black tried to escape down the left edge. White to play and kill.',
+     notes='With the White stone below on the left edge, the escape fails: White finishes the group off.',
+     lines=[Line(S(JG, 5, first=5), end='Dead.')])
 note(title='J group, Black to play', base=(JG, 1), to_move=X, player=X,
      status='Unsettled: Black to play lives.',
      prompt='Black to play and live.',
@@ -112,18 +131,30 @@ note(title='Straight J group', base=(JG, 11), to_move=O, player=O,
            'The 2-1 hane then the 1-2 placement is the representative way; the 2-2 point first is a mistake, '
            'and Black lives with two eyes.',
      lines=[Line(S(JG, 11), end='Ko, White makes the first capture.')])
+note(title="Straight J group: Black's best resistance", base=(JG, 11), pre=S(JG, 11, upto=1), to_move=X, player=X,
+     status='Ko: the best Black can do.', prompt='White played the 1-3 point on top. Black to play: get a ko.',
+     notes='The best White can do is ko, with White making the first capture. Black resists to reach it.',
+     lines=[Line(S(JG, 11, first=2), end='Ko, White makes the first capture.')])
 note(title='Straight J group with an outside liberty', base=(JG, 16), to_move=O, player=O,
      status='Still ko if White plays first.',
      prompt='White to play: get the best result.',
      notes='The second ko method (starting at the 1-3 point) fails with an outside liberty: Black sacrifices two stones and lives. '
            'The good method, hane then placement, still makes a ko.',
      lines=[Line(S(JG, 16), end='Ko.')])
+note(title="Straight J group with an outside liberty: Black's best resistance", base=(JG, 16), pre=S(JG, 16, upto=1), to_move=X, player=X,
+     status='Ko: the best Black can do.', prompt='White played the 1-3 point on top. Black to play: get a ko.',
+     notes='The good ways to make the first ko still work with an outside liberty. Black resists to reach it.',
+     lines=[Line(S(JG, 16, first=2), end='Ko.')])
 note(title='Straight J group with an extra hane', base=(JG, 19), to_move=O, player=O,
      status='Ko if White plays first and Black has no outside liberties.',
      prompt='White to play: get the best result.',
      notes='The hane at the 3-1 point is wrong: Black\'s 1-3 point is a tesuji for life. With no outside liberties, '
            'the 1-3 point leads to a ko. With an outside liberty, Black is unconditionally alive.',
      lines=[Line(S(JG, 19), end='Ko.')])
+note(title="Straight J group with an extra hane: Black's best resistance", base=(JG, 19), pre=S(JG, 19, upto=1), to_move=X, player=X,
+     status='Ko: the best Black can do.', prompt='White played the 1-3 point on the left. Black to play: get a ko.',
+     notes='With no outside liberties, White gets a ko; Black resists to reach it.',
+     lines=[Line(S(JG, 19, first=2), end='Ko.')])
 note(title='Straight J group with an extra hane and an outside liberty', base=(JG, 20), to_move=O, player=X,
      status='Alive, even if White plays first.',
      prompt='White attacks. Black to live.',
@@ -139,9 +170,16 @@ note(title='Short J group', base=(SJ, 2), to_move=O, player=X,
      notes='Black needs the right answer to each attack. The hane then descent on the left is White\'s strongest try: '
            'Black must throw in at the corner and lives by oshitsubushi. Answering the descent with the 1-4 point is a mistake '
            'that gives White a ko.',
-     lines=[Line(S(SJ, 5), end='Alive (oshitsubushi).'), Line(S(SJ, 6), end='Alive (oshitsubushi).'),
-            Line(S(SJ, 2), end='Alive, about 4 points.'), Line(S(SJ, 3), end='Alive: the remaining points are miai.'),
-            Line(S(SJ, 4), end='Alive, but only 2 points.')])
+     lines=[Line(S(SJ, 5), end='Alive (oshitsubushi).')])
+note(title='Short J group: White captures the throw-in', base=(SJ, 2), pre=S(SJ, 6, upto=5), to_move=X, player=X,
+     status='Alive (oshitsubushi).', prompt='After the hane, the descent and Black\'s throw-in, White captured the throw-in stone. Black to live.',
+     notes='Black lives by oshitsubushi here as well.',
+     lines=[Line(list(S(SJ, 6, first=6)), end='Alive (oshitsubushi).')])  # list: White 5 captured a numbered stone
+for _k, _w, _e, _n in ((2, 'White blocked on top', 'Alive, about 4 points.', 'Black has (on average) 4 points of territory.'),
+                       (3, 'White attached inside at the 2-2 point', 'Alive: the remaining points are miai.', 'Black answers with the hane; the two remaining points are miai.'),
+                       (4, 'White descended on the left edge', 'Alive, but only 2 points.', 'The best result for White: Black has only 2 points of territory.')):
+    note(title=f'Short J group: {_w}', base=(SJ, 2), pre=S(SJ, _k, upto=1), to_move=X, player=X,
+         status='Alive.', prompt=f'{_w}. Black to live.', notes=_n, lines=[Line(S(SJ, _k, first=2), end=_e)])
 note(title='Straight short J group', base=(SJ, 8), to_move=O, player=O,
      status='Dead if White plays first.',
      prompt='White to play and kill.',
@@ -185,7 +223,11 @@ note(title='3-3 invasion corner after two Black moves on top', base=(JE, 3), to_
      notes='A common 3-3 invasion shape. After Black\'s two stones on the top right, White\'s corner is no longer alive '
            'without another move. The cut and the placement kill.',
      sources=[JE, 'Trick play example 5'],
-     lines=[Line(S(JE, 4), end='Dead.'), Line(S(JE, 5), end='Dead.')])
+     lines=[Line(S(JE, 4), end='Dead.')])
+note(title='3-3 invasion corner after two Black moves on top: White ataris from above', base=(JE, 3), pre=S(JE, 5, upto=2),
+     to_move=X, player=X, status='Dead.', prompt='Black cut, and White played atari from the top edge. Black to play and kill.',
+     notes='The 2-1 placement still kills.', sources=[JE, 'Trick play example 5'],
+     lines=[Line(S(JE, 5, first=3), end='Dead.')])
 
 # ============================ Rectangular six ============================
 RS = 'Rectangular six in the corner'
@@ -205,6 +247,10 @@ note(title='Rectangular six, one outside liberty', base=(RS, 3), to_move=O, play
      notes='The 1-2 point is vital. Black\'s throw-in at the corner is necessary (otherwise White gets a bent four). '
            'White must win the ko twice; Black only once. The 2-2 placement fails because Black is not in atari.',
      lines=[Line(S(RS, 4), end='Approach ko.')])
+note(title="Rectangular six, one outside liberty: Black's best resistance", base=(RS, 3), pre=S(RS, 4, upto=1), to_move=X, player=X,
+     status='Approach ko: the best Black can do.', prompt='White played the vital point. Black to play: get a ko.',
+     notes="Black's throw-in is necessary: if White gets to play there, she makes a bent four in the corner.",
+     lines=[Line(S(RS, 4, first=2), end='Approach ko.')])
 note(title='Rectangular six, two outside liberties', base=(RS, 7), to_move=O, player=X,
      status='Alive, even if White plays first.',
      prompt='White attacks. Black to live.',
@@ -220,6 +266,10 @@ note(title='Weak rectangular six, White to play', base=(RS, 12), to_move=O, play
      prompt='White to play: get the best result.',
      notes='The weak connection lets White make a ko with the 1-2 point.',
      lines=[Line(S(RS, 12), end='Ko.')])
+note(title="Weak rectangular six: Black's best resistance", base=(RS, 12), pre=S(RS, 12, upto=1), to_move=X, player=X,
+     status='Ko: the best Black can do.', prompt='White played the 1-2 point on the left. Black to play: get a ko.',
+     notes='White takes the ko first; Black resists to reach it.',
+     lines=[Line(S(RS, 12, first=2), end='Ko.')])
 RL = 'Rectangular six with leg in the corner'
 note(title='Rectangular six with a leg, White to play', base=(RL, 1), to_move=O, player=O,
      status='Ko if White plays first.',
@@ -240,6 +290,10 @@ note(title='Tripod group with an extra leg', base=(CS, 7), to_move=O, player=O,
      prompt='White to play: get a ko.',
      notes='Bigger than the tripod group but weaker. Formed when a tripod group exchanges the hane on top.',
      lines=[Line(lt(CS, 7, 'Wa', 'Bb', 'Wc'), end='Ko.')])
+note(title="Tripod group with an extra leg: Black's best resistance", base=(CS, 7), pre=lt(CS, 7, 'Wa'), to_move=X, player=X,
+     status='Ko: the best Black can do.', prompt='White blocked on the left. Black to play: get a ko.',
+     notes='White a, Black b, White c gives a ko.',
+     lines=[Line(list(lt(CS, 7, 'Bb', 'Wc')), end='Ko.')])
 note(title='Short J group with an extra leg', base=(CS, 11), to_move=O, player=O,
      status='Ko if White plays first.',
      prompt='White to play: get a ko.',
@@ -357,7 +411,10 @@ note(title='Twelve spaces in the corner', base=(CS, 42), to_move=O, player=X,
      prompt='White attacks. Black to answer.',
      notes='Closed corner shapes of twelve or more spaces, without cutting points or enemy stones inside, are alive with territory. '
            'The two central points are miai.',
-     lines=[Line(lt(CS, 42, 'Wa', 'Bb'), end='Alive.'), Line(lt(CS, 42, 'Wb', 'Ba'), end='Alive.')])
+     lines=[Line(lt(CS, 42, 'Wa', 'Bb'), end='Alive.')])
+note(title='Twelve spaces in the corner: the other central point', base=(CS, 42), pre=lt(CS, 42, 'Wb'), to_move=X, player=X,
+     status='Alive with territory.', prompt='White played the other central point. Black to answer.',
+     notes='The two central points are miai.', lines=[Line(list(lt(CS, 42, 'Ba')), end='Alive.')])
 
 # ============================ L+2 groups ============================
 L2 = 'L+2 group'
@@ -366,35 +423,56 @@ note(title='L+2 group', base=(L2, 1), to_move=O, player=X,
      prompt='White attacks. Black to live.',
      notes='Against a hane from the short side, defend at the 1-2 point; from the long side, at the 2-2 point. '
            'Answering the short-side hane at the 2-2 point only gives seki.',
-     lines=[Line(S(L2, 2), end='Alive: two sure eyes.'), Line(S(L2, 4), end='Alive: two sure eyes.'),
-            Line(S(L2, 8), end='Alive.'), Line(S(L2, 9), end='Alive.'),
-            Line(S(L2, 10), end='Alive: the two remaining points are miai.'),
-            Line(S(L2, 11), end='Alive: the two remaining points are miai.')])
+     lines=[Line(S(L2, 2), end='Alive: two sure eyes.')])
+for _k, _w, _e, _n in ((4, 'White played the hane from the long side, on top', 'Alive: two sure eyes.',
+                        'Against the hane from the long side, defend at the 2-2 point.'),
+                       (8, 'White played inside at the 1-2 point on the left', 'Alive.', 'An attack from within.'),
+                       (9, 'White played inside at the 1-2 point on top', 'Alive.', 'An attack from within.'),
+                       (10, 'White played inside at the 1-3 point on the left', 'Alive: the two remaining points are miai.', 'An attack from within.'),
+                       (11, 'White played inside at the 2-2 point', 'Alive: the two remaining points are miai.', 'An attack from within.')):
+    note(title=f'L+2 group: {_w}', base=(L2, 1), pre=S(L2, _k, upto=1), to_move=X, player=X,
+         status='Alive.', prompt=f'{_w}. Black to live.', notes=_n, lines=[Line(S(L2, _k, first=2), end=_e)])
 note(title='L+2 group with a weak leg', base=(L2, 13), to_move=O, player=O,
      status='Ko (a two-stage ko) if White plays first.',
      prompt='White to play: get a ko.',
      notes='Black cannot atari at the 3-1 point because of a shortage of liberties.',
      lines=[Line(S(L2, 14), end='Two-stage ko.')])
+note(title="L+2 group with a weak leg: Black's best resistance", base=(L2, 13), pre=S(L2, 14, upto=1), to_move=X, player=X,
+     status='Two-stage ko: the best Black can do.', prompt='White played the hane on the top edge. Black to play: get a ko.',
+     notes='Black cannot play atari on the inside because of a shortage of liberties.',
+     lines=[Line(S(L2, 14, first=2), end='Two-stage ko.')])
 note(title='L+2 group with a weak leg (missing corner stone)', base=(L2, 15), to_move=O, player=O,
      status='Ko if White plays first.',
      prompt='White to play: get a ko.',
      notes='Black\'s 1-2 and 2-1 replies are best. Black then plays forcing moves before fighting the ko.',
      lines=[Line(S(L2, 16), end='Ko.')])
+note(title="L+2 group with a weak leg (missing corner stone): Black's best resistance", base=(L2, 15), pre=S(L2, 16, upto=1), to_move=X, player=X,
+     status='Ko: the best Black can do.', prompt='White played the 1-3 point on the left. Black to play: get a ko.',
+     notes="Sensei's Library: this is Black's best response.",
+     lines=[Line(S(L2, 16, first=2), end='Ko.')])
 LD = 'L+2 group with descent'
 note(title='L+2 group with a short-side descent', base=(LD, 1), to_move=X, player=X,
      status='Two-stage ko if Black plays first.',
      prompt='Black to play: get the best result.',
      notes='The descent spoils the L+2 group. The 2-2 then 1-3 tesuji leads to a two-stage ko with correct play by White; '
            'White\'s atari on the inside is a mistake that dies. White\'s 1-3 answer gives a direct ko with Black taking first.',
-     lines=[Line(S(LD, 2), S(LD, 4, first=4), checks=[(1, LD, 4)], end='Two-stage ko.'),
-            Line(S(LD, 2), S(LD, 3, first=4), checks=[(1, LD, 3)], end='White is dead.'),
-            Line(S(LD, 6), end='Direct ko, Black takes first.')])
+     lines=[Line(S(LD, 2), S(LD, 4, first=4), checks=[(1, LD, 4)], end='Two-stage ko.')])
+note(title='L+2 group with a short-side descent: White answers the 2-2 point', base=(LD, 1), pre=S(LD, 2, upto=1), to_move=O, player=O, status='Two-stage ko with correct play.', prompt='Black played the 2-2 point. White to play: get the best result.', notes="The 2-1 point is best; the 1-3 point gives a direct ko with Black taking first. Later, White's atari on the inside dies; the descent on top makes a two-stage ko.",
+     lines=[Line(S(LD, 2, first=2), S(LD, 4, first=4), checks=[(1, LD, 4)], end='Two-stage ko.')])
+note(title="L+2 group with a short-side descent: White's 1-3 answer", base=(LD, 1), pre=S(LD, 6, upto=2), to_move=X, player=X, status='Direct ko, Black takes first.', prompt='White answered at the 1-3 point. Black to play: get the best result.', notes="White's 1-3 answer is inferior to the 2-1 point. Black's next move is the only one that avoids seki.",
+     lines=[Line(S(LD, 6, first=3), end='Direct ko, Black takes first.')])
+note(title="L+2 group with a short-side descent: White's inside atari", base=(LD, 1), pre=S(LD, 2) + S(LD, 3, first=4, upto=4), to_move=X, player=X, status='Dead: White is short of liberties.', prompt='White played atari on the inside. Black to play and kill.', notes="White's atari is a mistake: because of a shortage of liberties, White cannot stop Black connecting at the end.",
+     lines=[Line(S(LD, 3, first=5), end='White is dead.')])
 J1 = 'J+1 group'
 note(title='J+1 group', base=(J1, 1), to_move=X, player=O,
      status='Alive.',
      prompt='Black attacks. White to live.',
      notes='The J+1 group on its own is unconditionally alive, as long as White answers each attack.',
-     lines=[Line(S(J1, 2), end='Alive.'), Line(S(J1, 3), end='Alive.'), Line(S(J1, 4), end='Alive.')])
+     lines=[Line(S(J1, 2), end='Alive.')])
+for _k, _w in ((3, 'the 2-3 point'), (4, 'the 2-2 point')):
+    note(title=f'J+1 group: Black places at {_w}', base=(J1, 1), pre=S(J1, _k, upto=1), to_move=O, player=O,
+         status='Alive.', prompt=f'Black placed inside at {_w}. White to live.', notes='The placement does not work if White answers correctly.',
+         lines=[Line(S(J1, _k, first=2), end='Alive.')])
 note(title='J+1 group with a descent, Black to play', base=(J1, 8), to_move=X, player=X,
      status='Dead if Black plays first.',
      prompt='Black to play and kill.',
@@ -413,22 +491,29 @@ note(title='Long L group, no outside liberties', base=(LL, 2), to_move=O, player
      prompt='White to play: get the best result.',
      notes='White\'s best attack makes a ten-thousand-year ko. Black should not take the ko at the 1-4 point: '
            'that makes a direct ko instead, which is worse for Black.',
-     lines=[Line(S(LL, 3), end='Ten-thousand-year ko.'),
-            Line(S(LL, 3, at={6: 'a'}), end='Direct ko (Black\'s mistake).')])
+     lines=[Line(S(LL, 3), end='Ten-thousand-year ko.')])
+note(title="Long L group, no outside liberties: Black's last answer", base=(LL, 2), pre=S(LL, 3, upto=5), to_move=X, player=X, status='Ten-thousand-year ko with the right answer.', prompt='Black to play: get the best result.', notes='Taking the ko at the 1-4 point makes a direct ko instead, which is worse for Black.',
+     lines=[Line(S(LL, 3, first=6), end='Ten-thousand-year ko.')])
 note(title='Long L group with a hane on top', base=(LL, 5), to_move=O, player=O,
      status='Ten-thousand-year ko if White plays first.',
      prompt='White to play: get the best result.',
      notes='The usual 2-2 clamp fails: Black lives at the 2-3 point and White cannot bridge under. '
            'White starts from the 1-4 point instead.',
      lines=[Line(S(LL, 6), end='Ten-thousand-year ko.')])
+note(title="Long L group with a hane on top: Black's best resistance", base=(LL, 5), pre=S(LL, 6, upto=1), to_move=X, player=X,
+     status='Ten-thousand-year ko: the best Black can do.', prompt='White played the 1-4 point on the left. Black to play: get a ko.',
+     notes='White can still get a ten-thousand-year ko, but the sequence differs from the long L group without the hane.',
+     lines=[Line(S(LL, 6, first=2), end='Ten-thousand-year ko.')])
 note(title='Long L group with an outside liberty', base=(LL, 8), to_move=O, player=X,
      status='Alive (at worst gote seki).',
      prompt='White attacks. Black to live.',
      notes='The key move is the 1-3 point, aiming at the 1-2 point. If White ataris, Black sacrifices another stone '
            'and takes back; the extra liberty makes the difference.',
-     lines=[Line(S(LL, 9), S(LL, 10, first=5), checks=[(1, LL, 10)], end='Seki (as good as alive).'),
-            Line(S(LL, 9), S(LL, 11, first=5, at={8: 'B6'}), S(LL, 12, first=9), checks=[(2, LL, 12)], end='Alive: White is caught in a connect-and-die.'),
-            Line(S(LL, 9), S(LL, 11, first=5, at={8: 'B6'}), S(LL, 13, first=9), checks=[(2, LL, 13)], end='Alive.')])
+     lines=[Line(S(LL, 9), S(LL, 11, first=5, at={8: 'B6'}), S(LL, 12, first=9), checks=[(2, LL, 12)], end='Alive: White is caught in a connect-and-die.')])
+note(title='Long L group with an outside liberty: White descends', base=(LL, 8), pre=S(LL, 9) + S(LL, 10, first=5, upto=5), to_move=X, player=X, status='Gote seki for Black: as good as alive.', prompt='White descended on the edge. Black to live.', notes='Against this answer Black gets a gote seki, which counts as alive in life-and-death terms.',
+     lines=[Line(S(LL, 10, first=6), end='Seki (as good as alive).')])
+note(title='Long L group with an outside liberty: White captures above', base=(LL, 8), pre=S(LL, 9) + S(LL, 11, first=5, at={8: 'B6'}) + S(LL, 13, first=9, upto=9), to_move=X, player=X, status='Alive: White cannot start a ko.', prompt='Black to live.', notes='The extra liberty tells: after this, Black is unconditionally alive.',
+     lines=[Line(S(LL, 13, first=10), end='Alive.')])
 note(title='Long L group after a White descent on top', base=(LL, 15), to_move=O, player=O,
      status='Dead if White plays first: Black must answer the descent.',
      prompt='White to play and kill.',
@@ -454,8 +539,24 @@ note(title='Flying saucer shape', base=(FS, 1), to_move=X, player=O,
      prompt='Black tries to live. Kill as White.',
      notes='Black is blocked on the second line at both ends, the weak points are occupied, and the blocking stones are '
            'connected. The circled liberties do not matter.',
-     lines=[Line(S(FS, 2), end='Dead.'), Line(S(FS, 3), end='Dead.'), Line(S(FS, 4), end='Dead.'),
-            Line(S(FS, 5), end='Dead.'), Line(S(FS, 6), end='Dead.'), Line(S(FS, 7), end='Dead.')])
+     lines=[Line(S(FS, 2), end='Dead.')])
+note(title='Flying saucer shape: Black extends on the first line', base=(FS, 1), pre=S(FS, 3, upto=3), to_move=O, player=O,
+     status='Dead.', prompt='Black played on the first line, White played inside on the second line, and Black extended along the first line. Kill as White.',
+     notes='Black ends up with a three-point big eye with White already on the vital point.',
+     lines=[Line(S(FS, 3, first=4), end='Dead.')])
+note(title='Flying saucer shape: Black fills a second-line point', base=(FS, 1), pre=S(FS, 4, upto=1), to_move=O, player=O,
+     status='Dead.', prompt='Black played the left of the two inside points on the second line. Kill as White.',
+     notes='Black is left with a shape like six on the second row, which is dead.',
+     lines=[Line(S(FS, 4, first=2), end='Dead.')])
+note(title='Flying saucer shape: Black plays the first-line point at the end', base=(FS, 1), pre=S(FS, 5, upto=1), to_move=O, player=O,
+     status='Dead.', prompt='Black played the first-line point at the left end. Kill as White.',
+     notes='Either White answer kills; one of them reverts to an earlier attempt.',
+     lines=[Line(S(FS, 5, first=2), end='Dead.'), Line(S(FS, 7, first=2), end='Dead.')])
+note(title='Flying saucer shape: Black plays the first-line point at the end, then next to White', base=(FS, 1), pre=S(FS, 6, upto=3),
+     to_move=O, player=O, status='Dead.',
+     prompt='Black played the first-line point at the left end, White answered on the first line, and Black played next to White\'s stone. Kill as White.',
+     notes='White still reduces Black to one eye.',
+     lines=[Line(S(FS, 6, first=4), end='Dead.')])
 CF = 'Comb Formation'
 note(title='Broken comb formation in the corner, Black to play', base=(CF, 2), to_move=X, player=X,
      status='Alive if Black plays first.',
@@ -467,6 +568,10 @@ note(title='Broken comb formation in the corner, White to play', base=(CF, 2), t
      prompt='White to play: get a ko.',
      notes='The cutting point gives White a ko.',
      lines=[Line(S(CF, 2), end='Ko.')])
+note(title="Broken comb formation in the corner: Black's best resistance", base=(CF, 2), pre=S(CF, 2, upto=1), to_move=X, player=X,
+     status='Ko: the best Black can do.', prompt='White played the 1-2 point on top. Black to play: get a ko.',
+     notes='With White first, it is ko.',
+     lines=[Line(S(CF, 2, first=2), end='Ko.')])
 CQ = "Carpenter's Square"
 note(title='Carpenter\'s square, White to play', base=(CQ, 1), to_move=O, player=O,
      status='Ko if White plays first.',
@@ -475,8 +580,21 @@ note(title='Carpenter\'s square, White to play', base=(CQ, 1), to_move=O, player
            'The clamp also makes a ko (a throw-in ko with White taking first); Black\'s natural-looking 1-3 point there is a mistake. '
            'The 2-1 point is a trick play.',
      lines=[Line(S(CQ, 2), S(CQ, 3), checks=[(1, CQ, 3)], end='Ko.'),
-            Line(S(CQ, 5), end='Throw-in ko, White takes first.'),
-            Line(S(CQ, 6), end='Dead (unless Black can escape on the outside).')])
+            Line(S(CQ, 5), end='Throw-in ko, White takes first.')])
+note(title="Carpenter's square: Black's best resistance to the 2-2 placement", base=(CQ, 1), pre=S(CQ, 2, upto=1), to_move=X, player=X,
+     status='Ko: the best Black can do.', prompt='White placed at the 2-2 point. Black to play: get a ko.',
+     notes='Black must attach on the first line. As White reduces the eye space, the only way left for Black to live is a ko.',
+     lines=[Line(S(CQ, 2, first=2), S(CQ, 3), checks=[(1, CQ, 3)], end='Ko.')])
+note(title='Carpenter\'s square: Black answers the clamp', base=(CQ, 1), pre=S(CQ, 5, upto=3), to_move=X, player=X,
+     status='Throw-in ko, White takes first.',
+     prompt='White clamped. Black to play: get the best result.',
+     notes='The 2-3 point is the only defence leading to ko. The natural-looking 1-3 point dies.',
+     sources=[CQ], lines=[Line(S(CQ, 5, first=4), end='Throw-in ko, White takes first.')])
+note(title='Carpenter\'s square: the clamp, Black\'s 1-3 mistake', base=(CQ, 1), pre=S(CQ, 6, upto=4), to_move=O, player=O,
+     status='Dead (unless Black can escape on the outside).',
+     prompt='Black answered the clamp at the 1-3 point. White to play and kill.',
+     notes='After White\'s 5, Black cannot play the 2-3 point. The result depends on whether Black can escape outside.',
+     sources=[CQ], lines=[Line(S(CQ, 6, first=5), end='Dead (unless Black can escape on the outside).')])
 note(title='Carpenter\'s square, Black to play', base=(CQ, 1), to_move=X, player=X,
      status='Alive if Black plays first.',
      prompt='Black to play and live.',
@@ -487,13 +605,28 @@ note(title='Carpenter\'s square, one outside liberty', base=(CQ, 8), to_move=O, 
      prompt='White to play: get a ko.',
      notes='The basic method fails with an outside liberty: Black squeezes after the ko. White sets up the ko differently. '
            'Black\'s atari at the 1-3 point instead of the 2-3 point dies.',
-     lines=[Line(S(CQ, 8), end='Ko.'),
-            Line(S(CQ, 8, upto=3), S(CQ, 9), checks=[(1, CQ, 9)], end='Dead.')])
+     lines=[Line(S(CQ, 8), end='Ko.')])
+note(title='Carpenter\'s square, one outside liberty: Black\'s answer', base=(CQ, 8), pre=S(CQ, 8, upto=3), to_move=X, player=X,
+     status='Ko: Black\'s 2-3 point is forced.',
+     prompt='Black to play: get the best result.',
+     notes='The atari at the 1-3 point instead dies.',
+     sources=[CQ], lines=[Line(S(CQ, 8, first=4), end='Ko.')])
+note(title='Carpenter\'s square, one outside liberty: Black\'s 1-3 atari', base=(CQ, 8), pre=S(CQ, 8, upto=3) + S(CQ, 9, upto=1),
+     to_move=O, player=O, status='Dead if White plays correctly.',
+     prompt='Black played atari at the 1-3 point. White to play and kill.',
+     notes='Black\'s atari at the 1-3 point is a mistake; the 2-3 point was forced.',
+     sources=[CQ], lines=[Line(S(CQ, 9, first=2), end='Dead.')])
 note(title='Carpenter\'s square with one hane', base=(CQ, 12), to_move=O, player=O,
      status='Ko if White plays first.',
      prompt='White to play: get a ko.',
      notes='White again plays the 2-2 point. If Black answers at the 1-2 point, White extends toward the hane: direct ko.',
-     lines=[Line(S(CQ, 13), end='Ko.'), Line(S(CQ, 14), end='Direct ko.')])
+     lines=[Line(S(CQ, 13), end='Ko.')])
+note(title="Carpenter's square with one hane: Black's best resistance", base=(CQ, 12), pre=S(CQ, 13, upto=1), to_move=X, player=X,
+     status='Ko: the best Black can do.', prompt='White placed at the 2-2 point. Black to play: get a ko.',
+     notes='Black can answer at either of two points. One gives a ko as with one outside liberty; against the other, White extends toward the hane for a direct ko.',
+     lines=[Line(S(CQ, 13, first=2), end='Ko.'), Line(S(CQ, 14, first=2), end='Direct ko.')])
+note(title="Carpenter's square with one hane: Black's 1-2 answer", base=(CQ, 12), pre=S(CQ, 14, upto=2), to_move=O, player=O, status='Direct ko if White plays correctly.', prompt='Black answered at the 1-2 point. White to play: get a ko.', notes='White extends toward the hane.',
+     lines=[Line(S(CQ, 14, first=3), end='Direct ko.')])
 note(title='Carpenter\'s square with one hane and one liberty', base=(CQ, 15), to_move=O, player=O,
      status='A very indirect ko if White plays first.',
      prompt='White to play: get the best result.',
@@ -508,6 +641,10 @@ note(title='Bent four in the corner, fewer than two outside liberties', base=(BF
      notes='White cannot play oshitsubushi at the 1-3 point because it would be self-atari, so the group\'s fate is decided by a ko. '
            'With one outside liberty Black later finishes by making a bent three inside; with none, by capturing everything.',
      lines=[Line(S(BF, 4), end='Ko.')])
+note(title="Bent four in the corner, fewer than two outside liberties: White's best resistance", base=(BF, 3), pre=S(BF, 4, upto=1),
+     to_move=O, player=O, status='Ko: the best White can do.', prompt='Black played the vital point. White to play: get a ko.',
+     notes='White answers with atari, and Black starts the ko. White cannot play oshitsubushi because it would be self-atari.',
+     lines=[Line(S(BF, 4, first=2), end='Ko.')])
 note(title='Bent four in the corner, two outside liberties', base=(BF, 7), to_move=X, player=O,
      status='Alive: White crushes the ko with oshitsubushi.',
      prompt='Black attacks. White to live.',
@@ -523,7 +660,10 @@ for k, t in ((13, '1'), (14, '2'), (15, '3')):
          status='Alive: the two remaining points are miai.',
          prompt='White attacks. Black to live.',
          notes='A bent four shape that happens to sit in the corner, but not the "bent four in the corner" of the proverb.',
-         lines=[Line(lt(BF, k, 'Wa', 'Bb'), end='Alive.'), Line(lt(BF, k, 'Wb', 'Ba'), end='Alive.')])
+         lines=[Line(lt(BF, k, 'Wa', 'Bb'), end='Alive.')])
+    note(title=f'Bent four that is not in the corner {t}: the other point', base=(BF, k), pre=lt(BF, k, 'Wb'), to_move=X, player=X,
+         status='Alive: the two remaining points are miai.', prompt='White played one of the two remaining points. Black to live.',
+         notes='Black takes the other one.', lines=[Line(list(lt(BF, k, 'Ba')), end='Alive.')])
 BD = 'Bent four in the corner is dead'
 note(title='Bent four in the corner is dead (first precursor)', base=(BD, 4), to_move=X, player=X,
      status='Dead under Japanese rules: Black can always win the ko.',
@@ -552,22 +692,41 @@ for k, (pg, tm, pl, st, pr, nt_) in enumerate([
          'A certain eye first; if White blocks the second, Black extends along the side.')], 1):
     note(title=f'Bent four exercise {k}', base=(pg, 1), to_move=tm, player=pl, status=st, prompt=pr, notes=nt_,
          sources=[pg, 'Bent four in the corner exercises'],
-         lines=[Line(S(pg, 1), end='Correct.')] + ([Line(S(pg, 2), end='Dead.')] if k == 3 else []))
+         lines=[Line(S(pg, 1), end='Correct.')])
+BX = 'Bent four in the corner exercises _ Solution 3'
+note(title='Bent four exercise 3: Black tries to extend', base=(BX, 1), pre=S(BX, 2, upto=2), to_move=O, player=O,
+     status='Dead.', prompt='After White\'s vital point, Black tried to extend. White to play and kill.',
+     notes='White seals Black in and reduces him to a bent four in the corner.',
+     sources=[BX, 'Bent four in the corner exercises'], lines=[Line(S(BX, 2, first=3), end='Dead.')])
 BS = 'Bulky Seven'
 note(title='Bulky seven on the side', base=(BS, 1), to_move=O, player=O,
      status='Dead if White plays first: the group is not solidly connected.',
      prompt='White to play and kill.',
      notes='White strikes the centre of the shape. From Kageyama\'s Lessons in the Fundamentals of Go. '
            'Playing first at the other point lets Black make a ko.',
-     lines=[Line(S(BS, 1), end='Dead.'), Line(S(BS, 1, at={2: 'W3', 3: 'a'}), end='Dead.')])
+     lines=[Line(S(BS, 1), end='Dead.')])
+note(title='Bulky seven on the side: Black answers on the first line', base=(BS, 1), pre=S(BS, 1, at={2: 'W3'}, upto=2), to_move=O, player=O,
+     status='Dead.', prompt='White struck the centre, and Black answered on the first line. White to play and kill.',
+     notes='White plays on the other side, and Black still cannot make two eyes.',
+     lines=[Line(list(S(BS, 1, at={3: 'a'}, first=3)), end='Dead.')])
 BC = 'Bulky seven in the corner'
 note(title='Bulky seven in the corner, White to play', base=(BC, 1), to_move=O, player=O,
      status='Seki or a ten-thousand-year ko if White plays first.',
      prompt='White to play: spoil the corner.',
      notes='Black can also make seki the other way, but must then add the last move or White kills. '
            'White\'s other first move is a mistake: Black can resolve the ko and White cannot.',
-     lines=[Line(S(BC, 3), end='Ten-thousand-year ko.'), Line(S(BC, 4), end='Seki.'),
-            Line(S(BC, 5), end='Dead (Black omitted the necessary move).')])
+     lines=[Line(S(BC, 3), end='Ten-thousand-year ko.')])
+note(title="Bulky seven in the corner: Black's best resistance", base=(BC, 1), pre=S(BC, 3, upto=1), to_move=X, player=X,
+     status='Ten-thousand-year ko: the best Black can do.',
+     prompt='White played the 2-2 point. Black to play: the best result (Black may play elsewhere).',
+     notes='Black answers once, then normally plays elsewhere: White only threatens a ten-thousand-year ko. Playing elsewhere at once lets White kill.',
+     lines=[Line(S(BC, 3, first=2), end='Ten-thousand-year ko.')])
+note(title="Bulky seven in the corner: Black's other answer", base=(BC, 1), pre=S(BC, 4, upto=2), to_move=O, player=O, status='Seki, if Black adds the necessary move.', prompt='White to play: spoil the corner.', notes='This answer is worse technique for Black: Black must then add a move, or White kills.',
+     lines=[Line(S(BC, 4, first=3), end='Seki.')])
+note(title="Bulky seven in the corner: Black's necessary move", base=(BC, 1), pre=S(BC, 4, upto=3), to_move=X, player=X, status='Seki, but only if Black plays now.', prompt='Black to play: make seki.', notes='This move is absolutely necessary. If Black plays elsewhere, White kills.',
+     lines=[Line(S(BC, 4, first=4), end='Seki.')])
+note(title='Bulky seven in the corner: Black omitted the necessary move', base=(BC, 1), pre=S(BC, 5, upto=4), to_move=O, player=O, status='Dead if White plays now.', prompt='Black played elsewhere. White to play and kill.', notes="Black's tenuki was a mistake.",
+     lines=[Line(S(BC, 5, first=5), end='Dead.')])
 GS = 'Gun Six'
 note(title='Gun six, Black to play', base=(GS, 1), to_move=X, player=X,
      status='Alive with 5 points.',
@@ -586,8 +745,11 @@ note(title='Gun eight, White to play', base=(GE, 1), to_move=O, player=O,
      prompt='White to play: spoil the corner.',
      notes='After the 2-2 point Black threatens to atari, forcing White\'s descent. Seki is usual; Black can choose a two-stage ko, '
            'which favours White.',
-     lines=[Line(S(GE, 2), S(GE, 3, first=4), checks=[(1, GE, 3)], end='Seki in sente.'),
-            Line(S(GE, 7), end='Seki.'), Line(S(GE, 5), end='Two-stage ko.')])
+     lines=[Line(S(GE, 2), S(GE, 3, first=4), checks=[(1, GE, 3)], end='Seki in sente.')])
+note(title="Gun eight: Black's 1-3 answer", base=(GE, 1), pre=S(GE, 7, upto=2), to_move=O, player=O, status='Seki.', prompt='White to play: spoil the corner.', notes='A more straightforward way to seki. The next two moves are miai.',
+     lines=[Line(S(GE, 7, first=3), end='Seki.')])
+note(title="Gun eight: Black's throw-in", base=(GE, 1), pre=S(GE, 5, upto=4), to_move=O, player=O, status='Two-stage ko.', prompt='Black threw in. White to play: get the best result.', notes='Black needs two more big ko threats than White, so this ko favours White.',
+     lines=[Line(S(GE, 5, first=5), end='Two-stage ko.')])
 note(title='Gun eight with an outside liberty', base=(GE, 9), to_move=O, player=X,
      status='Alive with 7 points.',
      prompt='White attacks. Black to live.',
@@ -608,7 +770,11 @@ note(title='Bulky eight without a descent', base=(BE, 12), to_move=O, player=O,
      status='Dead if White plays first.',
      prompt='White to play and kill.',
      notes='Missing the descent on the left, Black has a shortage of liberties.',
-     lines=[Line(S(BE, 13), end='Dead.'), Line(S(BE, 14), end='Dead.')])
+     lines=[Line(S(BE, 13), end='Dead.')])
+note(title='Bulky eight without a descent: Black answers on the left', base=(BE, 12), pre=S(BE, 14, upto=2), to_move=O, player=O,
+     status='Dead.', prompt='White played the 2-2 point, and Black answered at the 1-2 point on the left. White to play and kill.',
+     notes='Black\'s shortage of liberties still tells.',
+     lines=[Line(S(BE, 14, first=3), end='Dead.')])
 RE = 'Rectangular Eight in the Corner'
 note(title='Rectangular eight in the corner, Black to play', base=(RE, 1), to_move=X, player=X,
      status='Alive: many moves live, the 2-3 point is best.',
@@ -620,7 +786,13 @@ note(title='Rectangular eight in the corner, White to play', base=(RE, 2), to_mo
      prompt='White to play: spoil the corner.',
      notes='Black\'s 1-2 point avoids a ko; the 1-4 point at the end is necessary. Other Black answers give a ten-thousand-year ko '
            'or an approach ko.',
-     lines=[Line(S(RE, 3), end='Seki in sente.'), Line(S(RE, 4), end='Ten-thousand-year ko.'), Line(S(RE, 5), end='Approach ko.')])
+     lines=[Line(S(RE, 3), end='Seki in sente.')])
+note(title='Rectangular eight in the corner: Black answers the 2-3 point', base=(RE, 2), pre=S(RE, 3, upto=1), to_move=X, player=X, status='Seki (White keeps sente), with no ko.', prompt='White played the 2-3 point. Black to play: avoid a ko.', notes='The 1-2 point avoids ko, and the last move on the 1-4 point is necessary. The 2-2 point invites an approach ko; a different fourth move gives a ten-thousand-year ko.',
+     lines=[Line(S(RE, 3, first=2), end='Seki.')])
+note(title="Rectangular eight in the corner: Black's 1-1 answer", base=(RE, 2), pre=S(RE, 4, upto=4), to_move=O, player=O, status='Ten-thousand-year ko.', prompt='White to play: get the best result.', notes='Despite taking sente, this is generally worse for Black than seki.',
+     lines=[Line(S(RE, 4, first=5), end='Ten-thousand-year ko.')])
+note(title="Rectangular eight in the corner: Black's 2-2 answer", base=(RE, 2), pre=S(RE, 5, upto=2), to_move=O, player=O, status='Approach ko: Black takes first, White owes an approach move.', prompt='Black answered at the 2-2 point. White to play: get a ko.', notes="Black's 2-2 point invites the ko.",
+     lines=[Line(S(RE, 5, first=3), end='Approach ko.')])
 note(title='Rectangular eight with an outside liberty', base=(RE, 8), to_move=O, player=X,
      status='Alive with 7 points.',
      prompt='White attacks. Black to live.',
@@ -631,9 +803,13 @@ note(title='Square nine in the corner', base=(SN, 1), to_move=O, player=O,
      status='Sente seki if White plays first (no outside liberties).',
      prompt='White to play: make seki.',
      notes='Black\'s last move prevents a ten-thousand-year ko; if Black skips it, White kills with a bulky five.',
-     lines=[Line(S(SN, 2), end='Seki.'), Line(S(SN, 2, at={6: 'b'}), end='Seki.'),
-            Line(S(SN, 3), end='Dead (Black tenukied).'), Line(S(SN, 4), end='Seki.'),
-            Line(S(SN, 5), end='Two-stage ko.')])
+     lines=[Line(S(SN, 2), end='Seki.'), Line(S(SN, 4), end='Seki.')])
+note(title="Square nine in the corner: Black's answers", base=(SN, 1), pre=S(SN, 2, upto=3), to_move=X, player=X, status='Sente seki for White, with no ko.', prompt='Black to play: make seki.', notes='The 1-2 point avoids a two-stage ko. At the end Black must add a move (either point works), or White starts a ten-thousand-year ko or kills.',
+     lines=[Line(S(SN, 2, first=4), end='Seki.'), Line(S(SN, 2, first=4, at={6: 'b'}), end='Seki.')])
+note(title='Square nine in the corner: Black tenukis', base=(SN, 1), pre=S(SN, 3, upto=6), to_move=O, player=O, status='Dead: Black is reduced to a bulky five.', prompt='Black played elsewhere. White to play and kill.', notes='Black cannot resist by filling the ko.',
+     lines=[Line(S(SN, 3, first=7), end='Dead.')])
+note(title="Square nine in the corner: Black's 2-1 answer", base=(SN, 1), pre=S(SN, 5, upto=4), to_move=O, player=O, status='Two-stage ko.', prompt='White to play: get a ko.', notes="Black's fourth move here is not so good: it invites a two-stage ko.",
+     lines=[Line(S(SN, 5, first=5), end='Two-stage ko.')])
 note(title='Square nine with one outside liberty', base=(SN, 9), to_move=O, player=O,
      status='Seki, but White must add a move in gote.',
      prompt='White to play: make seki.',
@@ -650,20 +826,41 @@ note(title='Walkie-talkie seven', base=(WT, 2), to_move=O, player=O,
      prompt='White to play: spoil the corner.',
      notes='After the vital point, Black can play elsewhere (White then chooses seki or a throw-in ko) or make a '
            'ten-thousand-year ko. Answering on the edge instead gives a direct ko, which is worse for Black.',
-     lines=[Line(S(WT, 2), end='Black tenukis or makes a ten-thousand-year ko.'), Line(S(WT, 13), end='Direct ko.')])
+     lines=[Line(S(WT, 2), end='Black tenukis or makes a ten-thousand-year ko.')])
+note(title='Walkie-talkie seven: Black answers the vital point', base=(WT, 2), pre=S(WT, 2, upto=1), to_move=X, player=X, status='Seki or ko, but not a direct ko.', prompt='White took the vital point. Black to play: get the best result.', notes="Black's best answer. Answering on the edge instead gives a direct ko.",
+     lines=[Line(S(WT, 2, first=2), end='Now Black can tenuki or make a ten-thousand-year ko.')])
+note(title="Walkie-talkie seven: Black's edge answer", base=(WT, 2), pre=S(WT, 13, upto=2), to_move=O, player=O, status='Direct ko.', prompt='White to play: get a ko.', notes="Black's answer on the edge is worse than the main line.",
+     lines=[Line(S(WT, 13, first=3), end='Direct ko.')])
 TG = 'Tripod Group'
 note(title='Tripod group', base=(TG, 2), to_move=O, player=X,
      status='Alive, if Black answers each attack correctly.',
      prompt='White attacks. Black to live.',
      notes='Block on the left: answer at the 1-3 point (making a short J group). Push on top: answer at the 2-2 point. '
            '1-3 placement: answer at the 2-2 point, and later the throw-in at the corner is the key.',
-     lines=[Line(S(TG, 3), end='Alive (now a short J group).'),
-            Line(S(TG, 11), end='Alive.'),
-            Line(S(TG, 11), S(TG, 12), checks=[(1, TG, 12)], end='Alive.'),
-            Line(S(TG, 11), S(TG, 13), checks=[(1, TG, 13)], end='Alive.'),
-            Line(S(TG, 17), end='Alive.'),
-            Line(S(TG, 17), S(TG, 18), S(TG, 19), checks=[(1, TG, 18), (2, TG, 19)], end='Alive (oshitsubushi).'),
-            Line(S(TG, 17), S(TG, 18), S(TG, 20), checks=[(1, TG, 18), (2, TG, 20)], end='Alive (oshitsubushi).')])
+     lines=[Line(S(TG, 3), end='Alive (now a short J group).')])
+note(title='Tripod group: White pushes on top', base=(TG, 2), pre=S(TG, 11, upto=1), to_move=X, player=X,
+     status='Alive.', prompt='White pushed on top. Black to live.', notes='Answer the push at the 2-2 point.',
+     lines=[Line(S(TG, 11, first=2), end='Alive.')])
+note(title='Tripod group: White pushes on top, then blocks on the left', base=(TG, 2), pre=S(TG, 11) + S(TG, 12, upto=1), to_move=X, player=X,
+     status='Alive.', prompt='After the push on top and Black\'s 2-2 point, White blocked on the left. Black to live.',
+     notes='This second attack is much easier.', lines=[Line(S(TG, 12, first=2), end='Alive.')])
+note(title='Tripod group: White pushes on top, then descends', base=(TG, 2), pre=S(TG, 11) + S(TG, 13, upto=1), to_move=X, player=X,
+     status='Alive.', prompt='After the push on top and Black\'s 2-2 point, White descended on the top edge. Black to live.',
+     notes='This answer is necessary for unconditional life; if Black plays elsewhere, White can make a ko.',
+     lines=[Line(S(TG, 13, first=2), end='Alive.')])
+note(title='Tripod group: the 1-3 placement', base=(TG, 2), pre=S(TG, 17, upto=1), to_move=X, player=X,
+     status='Alive.', prompt='White placed at the 1-3 point on the left. Black to live.',
+     notes='Normally answered at the 2-2 point. Answering on the other side still lives, but only with a double ko.',
+     lines=[Line(S(TG, 17, first=2), end='Alive.')])
+note(title='Tripod group: the 1-3 placement, then the block', base=(TG, 2), pre=S(TG, 17) + S(TG, 18, upto=1), to_move=X, player=X,
+     status='Alive (oshitsubushi).', prompt='After the 1-3 placement and Black\'s 2-2 point, White blocked on the left. Black to live.',
+     notes='White aims at a ko or a bent four in the corner. The throw-in at the corner is the key move; then Black lives by oshitsubushi.',
+     lines=[Line(S(TG, 18, first=2), S(TG, 19), checks=[(1, TG, 19)], end='Alive (oshitsubushi).')])
+note(title='Tripod group: the 1-3 placement, White captures the throw-in', base=(TG, 2), pre=S(TG, 17) + S(TG, 18) + S(TG, 20, upto=1),
+     to_move=X, player=X, status='Alive (oshitsubushi).',
+     prompt='After the 1-3 placement, the block on the left and Black\'s throw-in at the corner, White captured the throw-in stone. Black to live.',
+     notes='Black lives by oshitsubushi here as well.',
+     lines=[Line(list(S(TG, 20, first=2)), end='Alive (oshitsubushi).')])  # list: White 1 captured a stone the diagram shows
 note(title='Tripod group with a White stone on top', base=(TG, 26), to_move=O, player=O,
      status='Dead if White plays first.',
      prompt='White to play and kill.',
@@ -680,28 +877,57 @@ note(title='Corner after a 3-3 invasion (joseki example 3)', base=(J3, 1), to_mo
      prompt='Black to play: attack the corner.',
      notes='The 2-1 placement. White\'s best resistance leads to a ko.',
      sources=[J3, 'Joseki-related life-and-death example 3'],
-     lines=[Line(S(J3, 1), end='Ko.'), Line(S(J3, 2), end='Dead.'), Line(S(J3, 3), end='Dead.'),
-            Line(S(J3, 4), end='Dead.'), Line(S(J3, 5), end='Dead.')])
+     lines=[Line(S(J3, 1), end='Ko.')])
+note(title='Corner after a 3-3 invasion (joseki example 3): White answers', base=(J3, 1), pre=S(J3, 1, upto=1), to_move=O, player=O, status='Ko with the best resistance.', prompt='Black placed at the 2-1 point. White to play: get the best result.', notes='Most other answers die.', sources=[J3],
+     lines=[Line(S(J3, 1, first=2), end='Ko.')])
+for _n, _u in ((2, 4), (3, 4), (4, 4), (5, 2)):
+    note(title=f'Corner after a 3-3 invasion (joseki example 3): White dies {_n - 1}', base=(J3, 1), pre=S(J3, _n, upto=_u),
+         to_move=X, player=X, status='Dead if Black plays correctly.', prompt='Black to play and kill.',
+         notes='White\'s resistance here is inferior to the line that gives a ko.', sources=[J3],
+         lines=[Line(S(J3, _n, first=_u + 1), end='Dead.')])
 J5 = 'Joseki-related life-and-death example 5'
 note(title='3-3 invasion under a 4-4 stone: White to live', base=(J5, 2), to_move=O, player=O,
      status='Alive if White plays the diagonal move under the block.',
      prompt='White to play and live.',
      notes='After the 3-3 invasion and Black\'s block, the diagonal move lives unconditionally. Turning at the 4-3 point is bad shape.',
-     lines=[Line(S(J5, 3), end='Alive: the remaining points are miai.'), Line(S(J5, 4), end='Alive.'),
-            Line(S(J5, 10, first=3), S(J5, 11), checks=[(1, J5, 11)], end='Alive.')])
+     lines=[Line(S(J5, 3), end='Alive: the remaining points are miai.')])
+note(title='3-3 invasion under a 4-4 stone: Black hanes on the second line', base=(J5, 2), pre=S(J5, 4, upto=4), to_move=O, player=O,
+     status='Alive.', prompt='After the diagonal move, Black\'s block and White\'s 2-2 point, Black played the 5-2 point. White to live.',
+     notes='Again White lives.', lines=[Line(S(J5, 4, first=5), end='Alive.')])
+note(title='3-3 invasion under a 4-4 stone: Black plays the 6-2 point', base=(J5, 2), pre=S(J5, 10, first=3), to_move=O, player=O,
+     status='Alive.', prompt='Black answered the diagonal move at the 6-2 point. White to live.',
+     notes='One correct sequence for White, against Black\'s most persistent resistance.',
+     lines=[Line(S(J5, 11), checks=[(0, J5, 11)], end='Alive.')])
 note(title='3-3 invasion: White\'s bad shape', base=(J5, 5), pre=S(J5, 5), to_move=X, player=X,
      status='Black kills, or at best White gets a ko.',
      prompt='Black to play and kill.',
      notes='Black\'s hane at the head of two stones is too good. Locally White cannot make two eyes; only the clamp aji remains.',
-     lines=[Line(S(J5, 6, first=4), end='Dead (clamp aji remains).'),
-            Line(S(J5, 6, first=4, upto=4), S(J5, 7), checks=[(1, J5, 7)], end='Dead: a basic dead shape.'),
-            Line(S(J5, 6, first=4, upto=4), S(J5, 8), checks=[(1, J5, 8)], end='Ko.')])
+     lines=[Line(S(J5, 6, first=4), end='Dead (clamp aji remains).')])
+note(title='3-3 invasion: White\'s bad shape, White answers the hane', base=(J5, 5), pre=S(J5, 5) + S(J5, 6, first=4, upto=4),
+     to_move=O, player=O, status='Ko at best.', prompt='Black played the hane at the head of two stones. White to play: get the best result.',
+     notes='The other answers die.', lines=[Line(S(J5, 8), checks=[(0, J5, 8)], end='Ko.')])
+for _n, _e in ((7, 'Dead: a basic dead shape.'), (8, 'Ko.')):
+    note(title=f'3-3 invasion: White\'s bad shape, variation {_n - 6}', base=(J5, 5), pre=S(J5, 5) + S(J5, 6, first=4, upto=4) + S(J5, _n, upto=1),
+         to_move=X, player=X, status=_e, prompt='Black to play: get the best result.',
+         notes='One of White\'s answers to the hane at the head of two stones.', lines=[Line(S(J5, _n, first=2), end=_e)])
 J9 = 'Joseki-related life-and-death example 9'
 note(title='J group from a joseki (example 9)', base=(J9, 1), to_move=O, player=O,
      status='Ko if White plays first.',
      prompt='White to play: get the best result.',
      notes='Keep the J group in mind. Black\'s diagonal answer instead dies to the standard killing sequence.',
-     lines=[Line(S(J9, 3), end='Ko.'), Line(S(J9, 4), end='Dead.'), Line(S(J9, 5), end='Dead.')])
+     lines=[Line(S(J9, 3), end='Ko.')])
+note(title='J group from a joseki (example 9): Black answers the hane', base=(J9, 1), pre=S(J9, 3, upto=1), to_move=X, player=X,
+     status='Ko: the block is Black\'s best answer.',
+     prompt='White played the hane. Black to play: get the best result.',
+     notes='The block on the 3-2 point leads to ko. The diagonal move dies to the standard killing sequence.',
+     sources=[J9], lines=[Line(S(J9, 3, first=2), end='Ko.')])
+for _n, _w in ((4, 'the 3-2 point'), (5, 'the 1-3 point')):
+    note(title=f'J group from a joseki (example 9): Black\'s diagonal, then {_w}', base=(J9, 1), pre=S(J9, _n, upto=6),
+         to_move=O, player=O, status='Dead if White plays correctly.',
+         prompt='Black answered the hane diagonally. White to play and kill.',
+         notes='The diagonal answer is Black\'s mistake. White kills with the standard sequence, finishing with a throw-in.'
+               + (' White 7 at 8 or 9 also kills.' if _n == 5 else ''),
+         sources=[J9], lines=[Line(S(J9, _n, first=7), end='Dead.')])
 CA = 'The comb formation is alive'
 note(title='Comb formation on the side', base=(CA, 1), to_move=O, player=X,
      status='Alive: the two central points are miai.',
@@ -709,9 +935,22 @@ note(title='Comb formation on the side', base=(CA, 1), to_move=O, player=X,
      notes='Answer White\'s placement on the second line underneath it, and the first-line placement above it; then the two remaining '
            'points are miai. White\'s first-line blocks at either end are sente, so keep them as ko threats.',
      sources=[CA, 'Comb Formation'],
-     lines=[Line(S(CA, 2), end='Alive.'), Line(S(CA, 2, at={3: 'B4', 4: 'W3'}), end='Alive.'),
-            Line(S(CA, 3), end='Alive.'), Line(S(CA, 3, at={3: 'B4', 4: 'W3'}), end='Alive.'),
-            Line(S(CA, 4), end='Alive.')])
+     lines=[Line(S(CA, 2), end='Alive.')])
+for _k, _t, _p in ((2, 'second-line placement, White pushes from the other side',
+                    'White placed on the second line, Black answered on the first line, and White played on the right of the placement.'),
+                   (3, 'first-line placement, White pushes from the other side',
+                    'White placed on the first line, Black answered on the second line, and White played on the right of the placement.')):
+    note(title=f'Comb formation on the side: {_t}', base=(CA, 1), pre=S(CA, _k, at={3: 'B4'}, upto=3), to_move=X, player=X,
+         status='Alive.', prompt=_p + ' Black to live.', notes='The two points either side of the placement are miai.',
+         sources=[CA, 'Comb Formation'], lines=[Line(list(S(CA, _k, at={4: 'W3'}, first=4)), end='Alive.')])
+note(title='Comb formation on the side: first-line placement', base=(CA, 1), pre=S(CA, 3, upto=1), to_move=X, player=X,
+     status='Alive.', prompt='White placed on the first line. Black to live.',
+     notes='Answer the first-line placement on the second line; then the two points either side are miai.',
+     sources=[CA, 'Comb Formation'], lines=[Line(S(CA, 3, first=2), end='Alive.')])
+note(title='Comb formation on the side: White threatens a snapback', base=(CA, 1), pre=S(CA, 4, upto=3), to_move=X, player=X,
+     status='Alive.', prompt='After the first-line placement and Black\'s answer, White played on the first line at the left. Black to live.',
+     notes='White threatens a snapback, but Black\'s answer does the trick.',
+     sources=[CA, 'Comb Formation'], lines=[Line(S(CA, 4, first=4), end='Alive.')])
 
 CW = "Carpenter's Square - Wrong Attack"
 note(title='Carpenter\'s square: the 2-1 trick', base=(CW, 1), pre=S(CW, 1), to_move=X, player=X,
@@ -721,28 +960,45 @@ note(title='Carpenter\'s square: the 2-1 trick', base=(CW, 1), pre=S(CW, 1), to_
            'and White\'s 3-2 point is met by the 2-1 placement tesuji. In the main line Black must play the vital points '
            'and finally captures two White stones by connect-and-die. Descending on the other side fails.',
      sources=[CW, "Carpenter's Square"],
-     lines=[Line(S(CW, 2), S(CW, 3, first=2), end='Seki.'),
-            Line(S(CW, 2), S(CW, 4, first=2), S(CW, 5, first=4), end='Seki.'),
-            Line(S(CW, 2), S(CW, 4, first=2), S(CW, 6, first=4), S(CW, 7, first=6), S(CW, 8), end='Alive: two White stones die by connect-and-die.')])
+     lines=[Line(S(CW, 2), S(CW, 4, first=2), S(CW, 6, first=4), S(CW, 7, first=6), S(CW, 8), end='Alive: two White stones die by connect-and-die.')])
+note(title='Carpenter\'s square: the 2-1 trick, White\'s 2-2 point', base=(CW, 1), pre=S(CW, 1) + S(CW, 2) + S(CW, 3, first=2, upto=2),
+     to_move=X, player=X, status='Seki (as good as alive).', prompt='Black to live.', notes='The easy variation.',
+     sources=[CW, "Carpenter's Square"], lines=[Line(S(CW, 3, first=3), end='Seki.')])
+note(title='Carpenter\'s square: the 2-1 trick, White connects', base=(CW, 1),
+     pre=S(CW, 1) + S(CW, 2) + S(CW, 4, first=2, upto=3) + S(CW, 5, first=4, upto=4),
+     to_move=X, player=X, status='Seki (as good as alive).', prompt='White connected. Black to live.', notes='The second easy variation.',
+     sources=[CW, "Carpenter's Square"], lines=[Line(S(CW, 5, first=5), end='Seki.')])
 WC = "Weak Carpenter's Square"
 note(title='Weak carpenter\'s square (corner vacant), White to play', base=(WC, 2), to_move=O, player=O,
      status='Dead if White plays first.',
      prompt='White to play and kill.',
      notes='After the 2-2 point White reduces Black to a squared four, a bulky five or a rectangular six in the corner.',
-     lines=[Line(S(WC, 2), end='Dead: the remaining points are miai.'), Line(S(WC, 3), end='Dead: rectangular six in the corner.')])
+     lines=[Line(S(WC, 2), end='Dead: the remaining points are miai.')])
+note(title='Weak carpenter\'s square (corner vacant): Black blocks on the right', base=(WC, 2), pre=S(WC, 3, upto=2), to_move=O, player=O,
+     status='Dead.', prompt='White played the 2-2 point, and Black blocked on its right. White to play and kill.',
+     notes='White reduces Black to a rectangular six in the corner.',
+     lines=[Line(S(WC, 3, first=3), end='Dead: rectangular six in the corner.')])
 note(title='Weak carpenter\'s square (White at the corner), White to play', base=(WC, 4), to_move=O, player=O,
      status='Dead if White plays first.',
      prompt='White to play and kill.',
      notes='With White on the corner of the shape there are many ways to kill after the 2-2 point. Black cannot take the last point '
            'because it is self-atari.',
-     lines=[Line(S(WC, 4), end='Dead.'), Line(S(WC, 5), end='Dead: the remaining points are miai.')])
+     lines=[Line(S(WC, 4), end='Dead.')])
+note(title='Weak carpenter\'s square (White at the corner): Black plays on the left edge', base=(WC, 4), pre=S(WC, 5, upto=4), to_move=O, player=O,
+     status='Dead.', prompt='Black played the 1-4 point on the left edge. White to play and kill.',
+     notes='After White\'s next move, the remaining points are miai.',
+     lines=[Line(S(WC, 5, first=5), end='Dead: the remaining points are miai.')])
 TL = 'Tripod Group with Extra Leg'
 note(title='Tripod group with an extra leg (ko)', base=(TL, 1), to_move=O, player=O,
      status='Ko if White plays first (throw-in ko).',
      prompt='White to play: get a ko.',
      notes='The extra exchange on top costs Black a liberty, so oshitsubushi no longer works. The 2-1 point and the descent are the tesuji; '
            'Black takes the ko first, which is best for both. Black\'s throw-in at the corner instead lets White take first.',
-     lines=[Line(S(TL, 2), end='Throw-in ko, Black takes first.'), Line(S(TL, 3), end='Ko, White takes first.')])
+     lines=[Line(S(TL, 2), end='Throw-in ko, Black takes first.')])
+note(title="Tripod group with an extra leg: Black's answer", base=(TL, 1), pre=S(TL, 2, upto=3), to_move=X, player=X, status='Throw-in ko, Black takes first.', prompt='Black to play: get the best result.', notes='The descent is best for both sides. The throw-in at the corner is inferior: White then takes the ko first.',
+     lines=[Line(S(TL, 2, first=4), end='Throw-in ko, Black takes first.')])
+note(title="Tripod group with an extra leg: Black's throw-in", base=(TL, 1), pre=S(TL, 3, upto=4), to_move=O, player=O, status='Ko, White takes first.', prompt='Black threw in at the corner. White to play: get a ko.', notes="Black's throw-in is inferior: White takes the ko first.",
+     lines=[Line(S(TL, 3, first=5), end='Ko, White takes first.')])
 note(title='Tripod group with an extra leg (variant)', base=(TL, 13), to_move=O, player=X,
      status='Alive.',
      prompt='White attacks. Black to live.',

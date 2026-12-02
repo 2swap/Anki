@@ -1,0 +1,12 @@
+{
+  "models": {
+    "Process": {
+      "modelName": "Chemical Processes - Process",
+      "keyField": "Name"
+    }
+  },
+  "build": [
+    "build.py"
+  ],
+  "media": {}
+}

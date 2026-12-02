@@ -3,7 +3,8 @@
 
 The tutor writes live/worksheet.json; the student's submissions are appended
 to live/answers.jsonl and follow-up questions on feedback to live/asks.jsonl,
-and both are forwarded to the tutor. All three files are wiped on startup —
+and both are forwarded to the tutor. A minigame question has no answer box: the server
+records its submission itself when the game is solved, skipped or fails to load. All three files are wiped on startup —
 sessions are not kept. Student notes in notes/ persist.
 """
 import json
@@ -20,9 +21,10 @@ import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from anki_cards import Cards, ac
+from audio import Audio
 from games.games import CSP as GAME_CSP, Games
 
 ROOT = Path(__file__).resolve().parent
@@ -65,7 +67,9 @@ submit_lock = threading.Lock()
 required_kinds = {}     # question id -> kind required of the question that follows it
 inbox = queue.Queue()   # messages for the tutor
 cards = Cards(LIVE, inbox.put)
-games = Games(LIVE, inbox.put)
+audio = Audio(LIVE, WORKSHEET, inbox.put)
+# Game answers: what a minigame question's submission says happened.
+GAME_SOLVED, GAME_SKIPPED, GAME_FAILED = "[solved]", "[skipped]", "[game failed to load]"
 
 
 def read_answers():
@@ -160,6 +164,8 @@ def subject_streak(questions, q):
 
 
 def question_kind(q):
+    if q.get("kind") == "game":
+        return "game"
     return "application" if isinstance(q.get("items"), list) else "understanding"
 
 
@@ -169,7 +175,7 @@ def required_kind(questions):
     Counts the last KIND_WINDOW questions on the worksheet, plus questions already
     required but not written yet (a thread whose latest question has a requirement
     recorded), so several submissions arriving together don't all overshoot."""
-    kinds = [question_kind(q) for q in questions]
+    kinds = [k for k in map(question_kind, questions) if k != "game"]   # games count as neither
     latest = {q.get("thread"): q.get("id") for q in questions}
     kinds += [required_kinds[qid] for qid in latest.values() if qid in required_kinds]
     kinds = kinds[-KIND_WINDOW:]
@@ -209,12 +215,77 @@ def run_tutor(proc):
             return
 
 
+def record_submission(qid, answer, from_page=False):
+    """Record an answer and forward it to the tutor. Returns an error string or None.
+
+    The page submits typed answers, and a game question's "skip"; the game relay
+    (game_done) submits a game question's result."""
+    try:
+        questions = json.loads(WORKSHEET.read_text()).get("questions", [])
+    except (OSError, json.JSONDecodeError):
+        questions = []
+    q = next((q for q in questions if q.get("id") == qid), {})
+    # An application question has one answer per item; a game question is answered only by
+    # its game (or skipped from the page); any other question has one string.
+    items = q.get("items")
+    if q.get("kind") == "game":
+        ok = answer == GAME_SKIPPED if from_page else isinstance(answer, str)
+    elif not from_page:
+        ok = False      # only game questions are answered by their game
+    elif isinstance(items, list):
+        ok = (isinstance(answer, list) and len(answer) == len(items)
+              and all(isinstance(a, str) for a in answer))
+    else:
+        ok = isinstance(answer, str)
+    if not ok:
+        return "answer doesn't match the question"
+    with submit_lock:
+        if not qid or qid in read_answers():
+            return "unknown or already answered"
+        entry = {"id": qid, "answer": answer,
+                 "time": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        with ANSWERS.open("a") as f:
+            f.write(json.dumps(entry) + "\n")
+        if q.get("topic"):
+            counts = read_counts()
+            counts[q["topic"]] = counts.get(q["topic"], 0) + 1
+            write_counts(counts)
+        kind = required_kind(questions)
+        if kind:
+            required_kinds[qid] = kind
+    message = {"submission": {"id": qid, "answer": answer}}
+    if kind:
+        message["next_kind"] = kind
+    if q and subject_streak(questions, q) >= SWITCH_EVERY:
+        # Load balancing: the thread moves to the least-asked subject that no
+        # thread is on now.
+        busy = set(thread_topics(questions).values())
+        message["switch_subject"] = True
+        message["switch_to"] = least_asked(exclude=busy)[0]
+    text = json.dumps(message, ensure_ascii=False)
+    if message.get("switch_to"):
+        text = "\n".join(filter(None, [text, anki_misses(message["switch_to"])]))
+    inbox.put(text)
+    return None
+
+
+def game_done(qid, solved, detail=""):
+    """A game question ended in its frame: solved, or dropped after failing to load."""
+    answer = f"{GAME_SOLVED} {detail}".strip() if solved else GAME_FAILED
+    error = record_submission(qid, answer)
+    if error:
+        log(f"game {qid}: {error}")
+
+
+games = Games(LIVE, inbox.put, game_done)
+
+
 class Handler(BaseHTTPRequestHandler):
-    def send(self, code, body, content_type="application/json", headers=()):
+    def send(self, code, body, content_type="application/json", headers=(), cache="no-store"):
         data = body.encode() if isinstance(body, str) else body
         self.send_response(code)
         self.send_header("Content-Type", content_type)
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         for name, value in headers:
             self.send_header(name, value)
         self.send_header("Content-Length", str(len(data)))
@@ -222,7 +293,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        self.path = urlsplit(self.path).path
+        url = urlsplit(self.path)
+        self.path = url.path
         if self.path in ("/", "/index.html"):
             self.send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
         elif self.path == "/state":
@@ -234,7 +306,22 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self.send(200, json.dumps({"worksheet": worksheet, "answers": read_answers(),
                                        "asks": read_asks(),
-                                       "cards": cards.states(), "games": games.states()}))
+                                       "cards": cards.states(), "games": games.states(),
+                                       "audio": audio.states()}))
+        elif self.path.startswith("/audio/") and self.path.endswith(".mp3"):
+            path = audio.path(self.path[len("/audio/"):-len(".mp3")])
+            if path:
+                self.send(200, path.read_bytes(), "audio/mpeg")
+            else:
+                self.send(404, '{"error": "no such audio"}')
+        elif self.path == "/say":
+            # A clickable phrase ([[Lang|text]] in the worksheet), generated on first click.
+            query = parse_qs(url.query)
+            path, error = audio.say(query.get("lang", [""])[0], query.get("text", [""])[0])
+            if path:
+                self.send(200, path.read_bytes(), "audio/mpeg", cache="private, max-age=86400")
+            else:
+                self.send(404, json.dumps({"error": error}))
         elif self.path.startswith("/games/") and self.path.endswith(".html"):
             page = games.page(self.path[len("/games/"):-len(".html")])
             if page:
@@ -324,51 +411,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send(200, '{"ok": true}')
 
     def submit(self, body):
-        qid, answer = body.get("id"), body.get("answer", "")
-        try:
-            questions = json.loads(WORKSHEET.read_text()).get("questions", [])
-        except (OSError, json.JSONDecodeError):
-            questions = []
-        q = next((q for q in questions if q.get("id") == qid), {})
-        # An application question has one answer per item; any other question has one string.
-        items = q.get("items")
-        if isinstance(items, list):
-            ok = (isinstance(answer, list) and len(answer) == len(items)
-                  and all(isinstance(a, str) for a in answer))
+        error = record_submission(body.get("id"), body.get("answer", ""), from_page=True)
+        if error:
+            self.send(400, json.dumps({"error": error}))
         else:
-            ok = isinstance(answer, str)
-        if not ok:
-            self.send(400, '{"error": "answer doesn\'t match the question"}')
-            return
-        with submit_lock:
-            if not qid or qid in read_answers():
-                self.send(400, '{"error": "unknown or already answered"}')
-                return
-            entry = {"id": qid, "answer": answer,
-                     "time": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-            with ANSWERS.open("a") as f:
-                f.write(json.dumps(entry) + "\n")
-            if q.get("topic"):
-                counts = read_counts()
-                counts[q["topic"]] = counts.get(q["topic"], 0) + 1
-                write_counts(counts)
-            kind = required_kind(questions)
-            if kind:
-                required_kinds[qid] = kind
-        message = {"submission": {"id": qid, "answer": answer}}
-        if kind:
-            message["next_kind"] = kind
-        if q and subject_streak(questions, q) >= SWITCH_EVERY:
-            # Load balancing: the thread moves to the least-asked subject that no
-            # thread is on now.
-            busy = set(thread_topics(questions).values())
-            message["switch_subject"] = True
-            message["switch_to"] = least_asked(exclude=busy)[0]
-        text = json.dumps(message)
-        if message.get("switch_to"):
-            text = "\n".join(filter(None, [text, anki_misses(message["switch_to"])]))
-        inbox.put(text)
-        self.send(200, '{"ok": true}')
+            self.send(200, '{"ok": true}')
 
     def log_message(self, *args):
         pass
@@ -389,6 +436,7 @@ if __name__ == "__main__":
     ANSWERS.write_text("")
     ASKS.write_text("")
     games.start()
+    audio.start()
     cards.start()
     if cards.catalog is None:
         sys.exit("Couldn't read the Anki deck catalog; not starting the tutor.")

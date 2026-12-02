@@ -35,6 +35,10 @@ EXCLUDED_FOLDERS = {"Indonesia_Kabupaten"}
 # Folders whose region (polygon) features get no notes for now; their cities
 # still do, and the regions are still drawn as context on the map.
 NO_REGION_NOTES = {"Gulf States"}  # the 7 UAE emirates
+# Data files that draw another file's regions as background: {folder: {file suffix: other
+# file suffix}}. A region in the first file that is also a region in the second gets no
+# note there, so it isn't carded twice (the National Parks map carries every state outline).
+CONTEXT_REGIONS = {"United States": {"National Parks": "USA"}}
 MEDIA_SAVER_NAME = "_media_saver"
 SHARED_MEDIA = ["geog.js", "_noto_sans_arabic.woff2"]
 
@@ -154,11 +158,17 @@ def main():
             continue
         tag = TAG_PREFIX + folder.replace(" ", "_")
         n = 0
+        feats_of = {os.path.basename(j)[len("geog_"):-len(".js")]: check_js(j) for j in js_files}
         for js_path in js_files:
-            feats = check_js(js_path)
             suffix = os.path.basename(js_path)[len("geog_"):-len(".js")]
+            feats = feats_of[suffix]
+            owner = CONTEXT_REGIONS.get(folder, {}).get(suffix)
+            context = ({l for l, is_point, _ in feature_labels(feats_of[owner]) if not is_point}
+                       if owner in feats_of else set())
             for label, is_point, pname in feature_labels(feats):
                 if not is_point and folder in NO_REGION_NOTES:
+                    continue
+                if not is_point and label in context:
                     continue
                 if label.startswith("("):
                     print(f"  ! {folder}: skipping feature with unusable name {label!r}")

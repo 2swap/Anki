@@ -12,7 +12,8 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; background: transparent; color: var(--ink);
                font: 15px/1.5 system-ui, -apple-system, sans-serif; }
-  body { padding: 10px 12px; }
+  /* No inset: the game lines up with the question's prompt above it. */
+  body { padding: 4px 1px; }
   button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface);
            color: var(--ink); font: inherit; font-size: .9rem; cursor: pointer; }
   button:hover { border-color: var(--accent); }

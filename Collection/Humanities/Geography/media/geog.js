@@ -29,7 +29,7 @@ var injectScript = (src) => new Promise((resolve, reject) => {
     const onBack = !!backElement;
     if (onBack) backElement.remove();
 
-    const cardData = document.getElementById("card_data").innerHTML;
+    const cardData = document.getElementById("card_data").textContent;
     const nameField = cardData.startsWith("(") ? "Bekasi::Indonesia_Kabupaten" : cardData;
     const splitName = nameField.split("::");
     const featureName = splitName[0];

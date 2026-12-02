@@ -9,7 +9,7 @@ countryjson.features.push(...[
 {"type":"Feature","properties":{"name":"חיפה", "name_en":"Haifa", "country":"Israel", "capitaltype":"none"},"geometry":{"type":"Point","coordinates":[34.979062,32.807968]}},
 {"type":"Feature","properties":{"name":"באר שבע", "name_en":"Be'er Sheva", "country":"Israel", "capitaltype":"none"},"geometry":{"type":"Point","coordinates":[34.7866666666667,31.2522222222222]}},
 {"type":"Feature","properties":{"name":"אשדוד", "name_en":"Ashdod", "country":"Israel", "capitaltype":"none"},"geometry":{"type":"Point","coordinates":[34.650277777778,31.797777777778]}},
-{"type":"Feature","properties":{"name":"ראשון לציון", "name_en":"Rishon LeZion", "country":"Israel", "capitaltype":"none"},"geometry":{"type":"Point","coordinates":[34.8625,31.9275]}},
+{"type":"Feature","properties":{"name":"ראשון לציון", "name_en":"Rishon LeZion", "country":"Israel", "capitaltype":"none"},"geometry":{"type":"Point","coordinates":[34.8044,31.9640]}},
 
 //Lebanon
 {"type":"Feature","properties":{"name":"بيروت", "name_en":"Beirut", "country":"Lebanon", "capitaltype":"national"},"geometry":{"type":"Point","coordinates":[35.4955,33.8886]}},
